@@ -1,0 +1,43 @@
+{% load static %}
+<!doctype html>
+<html lang="pt-br">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Administrativo Financeiro{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Sora:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'invoices/styles.css' %}">
+  </head>
+  <body>
+    <main class="page-shell admin-shell">
+      <header class="masthead">
+        <a class="brand" href="{% url 'invoices:index' %}">
+          <span class="brand-mark" aria-hidden="true">N3</span>
+          <span class="brand-copy">
+            <strong>Administrativo</strong>
+            <small>Manutencao financeira</small>
+          </span>
+        </a>
+        <nav class="masthead-actions" aria-label="Navegacao administrativa">
+          <a class="masthead-upload secondary-action" href="{% url 'invoices:contas_list' %}">Contas</a>
+          <a class="masthead-upload secondary-action" href="{% url 'invoices:pessoas_list' %}">Pessoas</a>
+          <a class="masthead-upload secondary-action" href="{% url 'invoices:classificacoes_list' %}">Classificacoes</a>
+          <a class="masthead-upload secondary-action" href="{% url 'invoices:rag_query' %}">RAG</a>
+          <a class="masthead-upload secondary-action" href="{% url 'invoices:gemini_reset' %}">Sair</a>
+        </nav>
+      </header>
+
+      {% if messages %}
+        <section class="admin-messages" aria-live="polite">
+          {% for message in messages %}
+            <p>{{ message }}</p>
+          {% endfor %}
+        </section>
+      {% endif %}
+
+      {% block content %}{% endblock %}
+    </main>
+  </body>
+</html>

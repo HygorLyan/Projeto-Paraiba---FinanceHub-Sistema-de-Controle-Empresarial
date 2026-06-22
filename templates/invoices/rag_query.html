@@ -1,0 +1,164 @@
+{% load static %}
+<!doctype html>
+<html lang="pt-br">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Consulta RAG do Banco</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Sora:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'invoices/styles.css' %}">
+  </head>
+  <body>
+    <main class="page-shell">
+      <header class="masthead">
+        <a class="brand" href="{% url 'invoices:index' %}">
+          <span class="brand-mark" aria-hidden="true">RAG</span>
+          <span class="brand-copy">
+            <strong>Consulta Inteligente</strong>
+            <small>Banco de dados financeiro</small>
+          </span>
+        </a>
+        <nav class="masthead-actions" aria-label="Navegacao principal">
+          <a class="masthead-upload secondary-action" href="{% url 'invoices:contas_list' %}">Contas</a>
+          <a class="masthead-upload secondary-action" href="{% url 'invoices:pessoas_list' %}">Pessoas</a>
+          <a class="masthead-upload secondary-action" href="{% url 'invoices:classificacoes_list' %}">Classificacoes</a>
+          <a class="masthead-upload secondary-action" href="{% url 'invoices:gemini_reset' %}">Trocar chave</a>
+          <a class="masthead-upload" href="{% url 'invoices:index' %}">Voltar</a>
+        </nav>
+      </header>
+
+      <section class="hero" aria-labelledby="rag-title">
+        <h1 id="rag-title">Busca com Agente Inteligente RAG</h1>
+        <p>Digite perguntas sobre notas, pessoas, classificações, movimentos e parcelas cadastradas.</p>
+      </section>
+
+      <section class="panel upload-panel rag-panel" aria-labelledby="rag-form-title">
+        <div class="panel-header">
+          <div class="panel-title-group">
+            <span class="panel-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24">
+                <path d="M21 21 16.7 16.7"></path>
+                <circle cx="11" cy="11" r="7"></circle>
+              </svg>
+            </span>
+            <div>
+              <h2 id="rag-form-title">Pergunta ao Banco</h2>
+              <p>Escolha o modo de recuperação e envie sua consulta para o agente RAG.</p>
+            </div>
+          </div>
+          <div class="panel-meta">
+            <span>Fluxo</span>
+            <strong>Retrieval + Generation</strong>
+          </div>
+        </div>
+
+        <form class="rag-form" method="post" id="rag-form">
+          {% csrf_token %}
+          <label class="rag-label" for="query">Pergunta</label>
+          <textarea id="query" name="query" rows="5" placeholder="Ex.: Quais foram os maiores lançamentos a pagar?" required>{{ query }}</textarea>
+
+          <fieldset class="rag-modes">
+            <legend>Modo de busca</legend>
+            <label>
+              <input type="radio" name="mode" value="simple" {% if mode != "embeddings" %}checked{% endif %}>
+              <span>RAG simples</span>
+            </label>
+            <label>
+              <input type="radio" name="mode" value="embeddings" {% if mode == "embeddings" %}checked{% endif %}>
+              <span>RAG embeddings</span>
+            </label>
+          </fieldset>
+
+          <button class="extract-button" type="submit">
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              <path d="M5 12h14"></path>
+              <path d="m13 6 6 6-6 6"></path>
+            </svg>
+            <span class="rag-button-label">CONSULTAR</span>
+          </button>
+          <p class="rag-loading" id="rag-loading" hidden aria-live="polite">Consultando o banco...</p>
+        </form>
+      </section>
+
+      {% if error %}
+        <section class="panel results rag-result" aria-live="polite">
+          <h2>Erro na Consulta</h2>
+          <p>{{ error }}</p>
+        </section>
+      {% endif %}
+
+      {% if result %}
+        <section class="panel results rag-result" aria-labelledby="rag-result-title">
+          <div class="panel-header results-heading">
+            <div class="panel-title-group">
+              <span class="panel-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                  <path d="M4 7h16"></path>
+                  <path d="M4 12h16"></path>
+                  <path d="M4 17h10"></path>
+                </svg>
+              </span>
+              <div>
+                <h2 id="rag-result-title">Resposta Gerada</h2>
+                <p>Modo: {{ result.mode }} | Provedor: {{ result.provider }}</p>
+              </div>
+            </div>
+          </div>
+
+          <article class="rag-answer">
+            <h3>Resposta</h3>
+            <p>{{ result.answer|linebreaksbr }}</p>
+          </article>
+
+          <article class="rag-sources">
+            <h3>Fontes Recuperadas</h3>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Fonte</th>
+                    <th scope="col">Título</th>
+                    <th scope="col">Score</th>
+                    <th scope="col">Trecho</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for source in result.sources %}
+                    <tr>
+                      <td>{{ source.source }}</td>
+                      <td>{{ source.title }}</td>
+                      <td>{{ source.score }}</td>
+                      <td>{{ source.text }}</td>
+                    </tr>
+                  {% empty %}
+                    <tr>
+                      <td colspan="4">Nenhuma fonte recuperada.</td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+      {% endif %}
+    </main>
+    <script>
+      (() => {
+        const form = document.getElementById("rag-form");
+        const button = form?.querySelector("button[type='submit']");
+        const label = form?.querySelector(".rag-button-label");
+        const loading = document.getElementById("rag-loading");
+        if (!form || !button || !label || !loading) {
+          return;
+        }
+        form.addEventListener("submit", () => {
+          button.disabled = true;
+          label.textContent = "CONSULTANDO...";
+          loading.hidden = false;
+        });
+      })();
+    </script>
+  </body>
+</html>

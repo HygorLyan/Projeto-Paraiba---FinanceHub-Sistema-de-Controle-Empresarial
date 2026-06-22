@@ -1,0 +1,103 @@
+{% extends "invoices/maintenance/base.html" %}
+
+{% block title %}Manter Pessoas{% endblock %}
+
+{% block content %}
+  <section class="admin-hero" aria-labelledby="page-title">
+    <div>
+      <p class="hero-kicker">Manter Pessoas</p>
+      <h1 id="page-title">Fornecedores, clientes e faturados</h1>
+      <p>Busque por nome, documento, cidade ou UF. A tabela so carrega registros apos Buscar ou Todos.</p>
+    </div>
+    <a class="extract-button admin-create" href="{% url 'invoices:pessoa_create' %}">Nova Pessoa</a>
+  </section>
+
+  <section class="panel admin-panel">
+    <form class="admin-filters" method="get">
+      <input type="hidden" name="action" value="search">
+      <label>
+        <span>Busca</span>
+        <input type="search" name="q" value="{{ filters.q }}" placeholder="Nome, CPF, CNPJ, cidade ou UF">
+      </label>
+      <label>
+        <span>Papel</span>
+        <select name="role">
+          <option value="">Todos</option>
+          <option value="fornecedor" {% if filters.role == "fornecedor" %}selected{% endif %}>Fornecedor</option>
+          <option value="cliente" {% if filters.role == "cliente" %}selected{% endif %}>Cliente</option>
+          <option value="faturado" {% if filters.role == "faturado" %}selected{% endif %}>Faturado</option>
+        </select>
+      </label>
+      <label>
+        <span>Status</span>
+        <select name="status">
+          <option value="ativo" {% if filters.status == "ativo" %}selected{% endif %}>Ativo</option>
+          <option value="inativo" {% if filters.status == "inativo" %}selected{% endif %}>Inativo</option>
+          <option value="todos" {% if filters.status == "todos" %}selected{% endif %}>Todos</option>
+        </select>
+      </label>
+      <div class="admin-filter-actions">
+        <button class="extract-button" type="submit">Buscar</button>
+        <a class="copy-button" href="{% url 'invoices:pessoas_list' %}?action=all&status=ativo">Todos ativos</a>
+      </div>
+    </form>
+  </section>
+
+  <section class="panel admin-panel">
+    {% if page_obj is None %}
+      <p class="empty-state">Nenhuma consulta executada. Use Buscar para filtrar ou Todos ativos para carregar os registros ativos.</p>
+    {% else %}
+      <div class="table-wrap">
+        <table class="data-table admin-table">
+          <thead>
+            <tr>
+              {% for header in headers %}
+                <th>
+                  <a href="{{ header.url }}">
+                    {{ header.label }}
+                    {% if header.active %}<span class="sort-indicator">{% if header.direction == "desc" %}↓{% else %}↑{% endif %}</span>{% endif %}
+                  </a>
+                </th>
+              {% endfor %}
+                <th>Papeis</th>
+                <th>Acoes</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for pessoa in page_obj %}
+              <tr>
+                <td>{{ pessoa.id }}</td>
+                <td>
+                  <strong>{{ pessoa.razao_social }}</strong>
+                  <small>{{ pessoa.nome_fantasia|default:"Sem" }}</small>
+                </td>
+                <td>{{ pessoa.cnpj|default:pessoa.cpf|default:"Sem" }}</td>
+                <td>{{ pessoa.municipio|default:"Sem" }}</td>
+                <td>{{ pessoa.uf|default:"Sem" }}</td>
+                <td>
+                  <span class="status-badge {% if pessoa.ativo %}status-active{% else %}status-inactive{% endif %}">
+                    {% if pessoa.ativo %}ATIVO{% else %}INATIVO{% endif %}
+                  </span>
+                </td>
+                <td>
+                  <div class="tag-list">
+                    {% if pessoa.is_fornecedor %}<span class="role-tag">Fornecedor</span>{% endif %}
+                    {% if pessoa.is_cliente %}<span class="role-tag">Cliente</span>{% endif %}
+                    {% if pessoa.is_faturado %}<span class="role-tag">Faturado</span>{% endif %}
+                  </div>
+                </td>
+                <td class="row-actions">
+                  <a href="{% url 'invoices:pessoa_update' pessoa.id %}">Editar</a>
+                  <a href="{% url 'invoices:pessoa_delete' pessoa.id %}">Excluir</a>
+                </td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="8"><p class="empty-state empty-state-inline">{{ empty_result_message }}</p></td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% include "invoices/maintenance/pagination.html" %}
+    {% endif %}
+  </section>
+{% endblock %}

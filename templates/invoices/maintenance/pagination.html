@@ -1,0 +1,13 @@
+{% if page_obj.paginator.num_pages > 1 %}
+  <nav class="pagination" aria-label="Paginacao">
+    {% if pagination.previous_url %}
+      <a class="copy-button" href="{{ pagination.previous_url }}">Anterior</a>
+    {% endif %}
+    <span>Pagina {{ page_obj.number }} de {{ page_obj.paginator.num_pages }} - {{ page_obj.paginator.count }} registro(s)</span>
+    {% if pagination.next_url %}
+      <a class="copy-button" href="{{ pagination.next_url }}">Proxima</a>
+    {% endif %}
+  </nav>
+{% else %}
+  <p class="pagination-summary">{{ page_obj.paginator.count }} registro(s)</p>
+{% endif %}

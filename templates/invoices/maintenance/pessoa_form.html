@@ -1,0 +1,33 @@
+{% extends "invoices/maintenance/base.html" %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+  <section class="admin-hero" aria-labelledby="page-title">
+    <div>
+      <p class="hero-kicker">Manter Pessoas</p>
+      <h1 id="page-title">{{ title }}</h1>
+      <p>No cadastro o status e criado como ATIVO; na edicao o status fica preservado.</p>
+    </div>
+  </section>
+
+  <section class="panel admin-panel">
+    <form class="admin-form" method="post" data-admin-form>
+      {% csrf_token %}
+      {{ form.non_field_errors }}
+      {% for field in form %}
+        <label class="{% if field.field.widget.input_type == 'checkbox' %}checkbox-field{% endif %}">
+          <span>{{ field.label }}</span>
+          {{ field }}
+          {{ field.errors }}
+        </label>
+      {% endfor %}
+      <div class="form-actions">
+        <button class="extract-button" type="submit" data-submit-button disabled>Salvar</button>
+        <a class="copy-button" href="{% url 'invoices:pessoas_list' %}">Cancelar</a>
+      </div>
+    </form>
+  </section>
+  <script src="{% static 'invoices/admin_forms.js' %}?v=admin-form-2"></script>
+{% endblock %}

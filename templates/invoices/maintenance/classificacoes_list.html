@@ -1,0 +1,90 @@
+{% extends "invoices/maintenance/base.html" %}
+
+{% block title %}Manter Classificacoes{% endblock %}
+
+{% block content %}
+  <section class="admin-hero" aria-labelledby="page-title">
+    <div>
+      <p class="hero-kicker">Manter Classificacao</p>
+      <h1 id="page-title">Receitas e despesas</h1>
+      <p>Gerencie categorias usadas nos lancamentos e no RAG.</p>
+    </div>
+    <a class="extract-button admin-create" href="{% url 'invoices:classificacao_create' %}">Nova Classificacao</a>
+  </section>
+
+  <section class="panel admin-panel">
+    <form class="admin-filters" method="get">
+      <input type="hidden" name="action" value="search">
+      <label>
+        <span>Busca</span>
+        <input type="search" name="q" value="{{ filters.q }}" placeholder="Descricao ou tipo">
+      </label>
+      <label>
+        <span>Tipo</span>
+        <select name="tipo">
+          <option value="">Todos</option>
+          {% for value,label in tipo_choices %}
+            <option value="{{ value }}" {% if filters.tipo == value %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>
+        <span>Status</span>
+        <select name="status">
+          <option value="ativo" {% if filters.status == "ativo" %}selected{% endif %}>Ativo</option>
+          <option value="inativo" {% if filters.status == "inativo" %}selected{% endif %}>Inativo</option>
+          <option value="todos" {% if filters.status == "todos" %}selected{% endif %}>Todos</option>
+        </select>
+      </label>
+      <div class="admin-filter-actions">
+        <button class="extract-button" type="submit">Buscar</button>
+        <a class="copy-button" href="{% url 'invoices:classificacoes_list' %}?action=all&status=ativo">Todos ativos</a>
+      </div>
+    </form>
+  </section>
+
+  <section class="panel admin-panel">
+    {% if page_obj is None %}
+      <p class="empty-state">Nenhuma consulta executada. Use Buscar para filtrar ou Todos ativos para carregar os registros ativos.</p>
+    {% else %}
+      <div class="table-wrap">
+        <table class="data-table admin-table">
+          <thead>
+            <tr>
+              {% for header in headers %}
+                <th>
+                  <a href="{{ header.url }}">
+                    {{ header.label }}
+                    {% if header.active %}<span class="sort-indicator">{% if header.direction == "desc" %}↓{% else %}↑{% endif %}</span>{% endif %}
+                  </a>
+                </th>
+              {% endfor %}
+              <th>Acoes</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for classificacao in page_obj %}
+              <tr>
+                <td>{{ classificacao.id }}</td>
+                <td><span class="type-badge type-{{ classificacao.tipo|lower }}">{{ classificacao.get_tipo_display }}</span></td>
+                <td><strong>{{ classificacao.descricao }}</strong></td>
+                <td>
+                  <span class="status-badge {% if classificacao.ativo %}status-active{% else %}status-inactive{% endif %}">
+                    {% if classificacao.ativo %}ATIVO{% else %}INATIVO{% endif %}
+                  </span>
+                </td>
+                <td class="row-actions">
+                  <a href="{% url 'invoices:classificacao_update' classificacao.id %}">Editar</a>
+                  <a href="{% url 'invoices:classificacao_delete' classificacao.id %}">Excluir</a>
+                </td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="5"><p class="empty-state empty-state-inline">{{ empty_result_message }}</p></td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% include "invoices/maintenance/pagination.html" %}
+    {% endif %}
+  </section>
+{% endblock %}

@@ -1,0 +1,114 @@
+{% extends "invoices/maintenance/base.html" %}
+
+{% block title %}Manter Contas{% endblock %}
+
+{% block content %}
+  <section class="admin-hero" aria-labelledby="page-title">
+    <div>
+      <p class="hero-kicker">Manter Contas</p>
+      <h1 id="page-title">Contas a pagar e receber</h1>
+      <p>Filtre por documento, pessoa, faturado, classificacao, tipo e status.</p>
+    </div>
+    <a class="extract-button admin-create" href="{% url 'invoices:conta_create' %}">Nova Conta</a>
+  </section>
+
+  <section class="panel admin-panel">
+    <form class="admin-filters admin-filters-wide" method="get">
+      <input type="hidden" name="action" value="search">
+      <label>
+        <span>Busca</span>
+        <input type="search" name="q" value="{{ filters.q }}" placeholder="Documento, pessoa, faturado ou observacao">
+      </label>
+      <label>
+        <span>Tipo</span>
+        <select name="tipo">
+          <option value="">Todos</option>
+          {% for value,label in tipo_choices %}
+            <option value="{{ value }}" {% if filters.tipo == value %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>
+        <span>Classificacao</span>
+        <input type="search" name="classificacao" value="{{ filters.classificacao }}" placeholder="Receita ou despesa">
+      </label>
+      <label>
+        <span>Status</span>
+        <select name="status">
+          <option value="ativo" {% if filters.status == "ativo" %}selected{% endif %}>Ativo</option>
+          <option value="inativo" {% if filters.status == "inativo" %}selected{% endif %}>Inativo</option>
+          <option value="todos" {% if filters.status == "todos" %}selected{% endif %}>Todos</option>
+        </select>
+      </label>
+      <div class="admin-filter-actions">
+        <button class="extract-button" type="submit">Buscar</button>
+        <a class="copy-button" href="{% url 'invoices:contas_list' %}?action=all&status=ativo">Todos ativos</a>
+      </div>
+    </form>
+  </section>
+
+  <section class="panel admin-panel">
+    {% if page_obj is None %}
+      <p class="empty-state">Nenhuma consulta executada. Use Buscar para filtrar ou Todos ativos para carregar os registros ativos.</p>
+    {% else %}
+      <div class="table-wrap">
+        <table class="data-table admin-table">
+          <thead>
+            <tr>
+              {% for header in headers %}
+                {% if header.key == "status" %}
+                  <th>Classificacoes</th>
+                {% endif %}
+                <th>
+                  <a href="{{ header.url }}">
+                    {{ header.label }}
+                    {% if header.active %}<span class="sort-indicator">{% if header.direction == "desc" %}↓{% else %}↑{% endif %}</span>{% endif %}
+                  </a>
+                </th>
+              {% endfor %}
+              <th>Acoes</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for conta in page_obj %}
+              <tr>
+                <td>{{ conta.id }}</td>
+                <td>
+                  <span class="type-badge {% if conta.tipo == 'APAGAR' %}type-despesa{% else %}type-receita{% endif %}">
+                    {{ conta.get_tipo_display }}
+                  </span>
+                </td>
+                <td><strong>{{ conta.numero_documento }}</strong></td>
+                <td>{{ conta.pessoa.razao_social }}</td>
+                <td>{{ conta.faturado.razao_social }}</td>
+                <td>{{ conta.data_emissao|date:"Y-m-d" }}</td>
+                <td>R$ {{ conta.valor_total }}</td>
+                <td>
+                  <div class="tag-list">
+                    {% for classificacao in conta.classificacoes.all %}
+                      <span class="role-tag">{{ classificacao.descricao }}</span>
+                    {% empty %}
+                      <span class="muted-cell">Sem</span>
+                    {% endfor %}
+                  </div>
+                </td>
+                <td>
+                  <span class="status-badge {% if conta.ativo %}status-active{% else %}status-inactive{% endif %}">
+                    {% if conta.ativo %}ATIVO{% else %}INATIVO{% endif %}
+                  </span>
+                </td>
+                <td class="row-actions">
+                  <a href="{% url 'invoices:conta_update' conta.id %}">Editar</a>
+                  <a href="{% url 'invoices:conta_delete' conta.id %}">Excluir</a>
+                </td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="10"><p class="empty-state empty-state-inline">{{ empty_result_message }}</p></td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% include "invoices/maintenance/pagination.html" %}
+    {% endif %}
+  </section>
+{% endblock %}

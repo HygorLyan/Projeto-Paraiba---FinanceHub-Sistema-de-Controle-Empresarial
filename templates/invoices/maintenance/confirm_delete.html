@@ -1,0 +1,24 @@
+{% extends "invoices/maintenance/base.html" %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+  <section class="admin-hero" aria-labelledby="page-title">
+    <div>
+      <p class="hero-kicker">Exclusao logica</p>
+      <h1 id="page-title">{{ title }}</h1>
+      <p>Esta acao altera o status para INATIVO e preserva o historico no banco.</p>
+    </div>
+  </section>
+
+  <section class="panel admin-panel">
+    <form class="admin-form" method="post">
+      {% csrf_token %}
+      <p class="delete-warning">Confirmar inativacao de <strong>{{ object_name }}</strong>?</p>
+      <div class="form-actions">
+        <button class="extract-button danger-button" type="submit">Inativar</button>
+        <a class="copy-button" href="{% url back_url %}">Cancelar</a>
+      </div>
+    </form>
+  </section>
+{% endblock %}

@@ -1,0 +1,97 @@
+{% load static %}
+<!doctype html>
+<html lang="pt-br">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Acesso ao sistema</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Sora:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'invoices/styles.css' %}">
+  </head>
+  <body>
+    <main class="page-shell">
+      <header class="masthead">
+        <a class="brand" href="{% url 'invoices:gemini_gate' %}">
+          <span class="brand-mark" aria-hidden="true">N3</span>
+          <span class="brand-copy">
+            <strong>Acesso</strong>
+            <small>Portal administrativo</small>
+          </span>
+        </a>
+      </header>
+
+      {% if messages %}
+        <section class="admin-messages" aria-live="polite">
+          {% for message in messages %}
+            <p>{{ message }}</p>
+          {% endfor %}
+        </section>
+      {% endif %}
+
+      <section class="hero" aria-labelledby="gate-title">
+        <h1 id="gate-title">Login do sistema</h1>
+        <p>Use <strong>admin</strong> / <strong>admin</strong> e informe uma chave válida do Gemini para liberar o painel.</p>
+      </section>
+
+      <section class="panel upload-panel" aria-labelledby="gate-form-title">
+        <div class="panel-header">
+          <div class="panel-title-group">
+            <span class="panel-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24">
+                <path d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5z"></path>
+                <path d="M9 7a3 3 0 0 1 6 0v3H9z"></path>
+              </svg>
+            </span>
+            <div>
+              <h2 id="gate-form-title">Entrada restrita</h2>
+              <p>O acesso permanece bloqueado até a validação da credencial e da chave.</p>
+            </div>
+          </div>
+          <div class="panel-meta">
+            <span>Credencial</span>
+            <strong>Obrigatória</strong>
+          </div>
+        </div>
+
+        {% if flash_error %}
+          <section class="admin-messages" aria-live="polite">
+            <p>{{ flash_error }}</p>
+          </section>
+        {% endif %}
+
+        <form method="post" class="admin-form" autocomplete="off">
+          {% csrf_token %}
+          <label class="form-wide-field" for="username">
+            Usuário
+            <input id="username" name="username" type="text" value="{{ username }}" placeholder="admin" required>
+          </label>
+          <label class="form-wide-field" for="password">
+            Senha
+            <input id="password" name="password" type="password" placeholder="admin" required>
+          </label>
+          <label class="form-wide-field" for="gemini_api_key">
+            Chave da API do Gemini
+            <textarea
+              id="gemini_api_key"
+              name="gemini_api_key"
+              rows="4"
+              placeholder="Cole aqui a chave do Gemini"
+              required
+              style="resize: vertical;"
+            ></textarea>
+          </label>
+          <div class="form-actions form-wide-field">
+            <button class="extract-button" type="submit">
+              <svg aria-hidden="true" viewBox="0 0 24 24">
+                <path d="m5 12 5 5 9-9"></path>
+              </svg>
+              <span>ENTRAR</span>
+            </button>
+          </div>
+        </form>
+      </section>
+    </main>
+  </body>
+</html>

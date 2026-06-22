@@ -1,0 +1,71 @@
+{% extends "invoices/maintenance/base.html" %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+  <section class="admin-hero" aria-labelledby="page-title">
+    <div>
+      <p class="hero-kicker">Manter Contas</p>
+      <h1 id="page-title">{{ title }}</h1>
+      <p>No cadastro o status e criado como ATIVO; na edicao o status fica preservado.</p>
+    </div>
+  </section>
+
+  <section class="panel admin-panel">
+    <form class="admin-form" method="post" data-account-form data-admin-form>
+      {% csrf_token %}
+      {{ form.non_field_errors }}
+
+      {% for field in form.visible_fields %}
+        {% if field.name != "classificacoes" and field.name != "observacoes" %}
+          <label>
+            <span>{{ field.label }}</span>
+            {{ field }}
+            {{ field.errors }}
+          </label>
+        {% endif %}
+      {% endfor %}
+
+      <fieldset class="classification-picker" data-classification-required>
+        <legend>Classificacoes</legend>
+        <p>Selecione uma ou mais categorias relacionadas a esta conta.</p>
+        <p class="classification-summary" data-classification-summary>0 classificacao(oes) selecionada(s).</p>
+        {{ form.classificacoes.errors }}
+        <div class="classification-groups">
+          {% for group in classification_groups %}
+            <section class="classification-group" data-classification-group>
+              <div class="classification-group-header">
+                <h2>{{ group.label }}</h2>
+                <span class="role-tag" data-classification-group-count>0</span>
+              </div>
+              <div class="classification-options">
+                {% for item in group.items %}
+                  <label class="classification-option" data-classification-option>
+                    <input type="checkbox" name="classificacoes" value="{{ item.id }}" {% if item.checked %}checked{% endif %}>
+                    <span>{{ item.description }}</span>
+                  </label>
+                {% endfor %}
+              </div>
+            </section>
+          {% endfor %}
+        </div>
+      </fieldset>
+
+      <label class="form-wide-field">
+        <span>{{ form.observacoes.label }}</span>
+        {{ form.observacoes }}
+        {{ form.observacoes.errors }}
+      </label>
+
+      {% for field in form.hidden_fields %}
+        {{ field }}
+      {% endfor %}
+      <div class="form-actions">
+        <button class="extract-button" type="submit" data-submit-button disabled>Salvar</button>
+        <a class="copy-button" href="{% url 'invoices:contas_list' %}">Cancelar</a>
+      </div>
+    </form>
+  </section>
+  <script src="{% static 'invoices/admin_forms.js' %}?v=account-form-1"></script>
+{% endblock %}
